@@ -1,7 +1,50 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
-class RegistrationPage extends StatelessWidget {
+class RegistrationPage extends StatefulWidget {
   const RegistrationPage({super.key});
+
+  @override
+  State<RegistrationPage> createState() => _RegistrationPageState();
+}
+
+class _RegistrationPageState extends State<RegistrationPage> {
+  final TextEditingController phoneController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+
+  Future<void> registerUser() async {
+    final url = Uri.parse(
+      "http://10.0.2.2:3000/register",
+    ); // esi piti poxvi  IP server
+    final response = await http.post(
+      url,
+      headers: {"Content-Type": "application/json"},
+      body: jsonEncode({
+        "phone": phoneController.text,
+        "email": emailController.text,
+        "password": passwordController.text,
+      }),
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      // ignore: avoid_print
+      print("✅ Регистрация успешна: ${data['user']}");
+      // ignore: use_build_context_synchronously
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Добро пожаловать, ${data['user']}")),
+      );
+    } else {
+      // ignore: avoid_print
+      print("❌ Ошибка регистрации: ${response.body}");
+      ScaffoldMessenger.of(
+        // ignore: use_build_context_synchronously
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Ошибка регистрации")));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -63,13 +106,14 @@ class RegistrationPage extends StatelessWidget {
                               ),
                             ],
                           ),
-                          child: const Column(
+                          child: Column(
                             children: <Widget>[
                               Padding(
-                                padding: EdgeInsets.all(10),
+                                padding: const EdgeInsets.all(10),
                                 child: TextField(
+                                  controller: phoneController,
                                   keyboardType: TextInputType.number,
-                                  decoration: InputDecoration(
+                                  decoration: const InputDecoration(
                                     hintText: 'Enter Your Phone Number',
                                     hintStyle: TextStyle(color: Colors.grey),
                                     border: InputBorder.none,
@@ -77,14 +121,14 @@ class RegistrationPage extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              Divider(
+                              const Divider(
                                 color: Color.fromARGB(255, 229, 225, 225),
                               ),
                               Padding(
-                                padding: EdgeInsets.all(10),
+                                padding: const EdgeInsets.all(10),
                                 child: TextField(
-                                  obscureText: true,
-                                  decoration: InputDecoration(
+                                  controller: emailController,
+                                  decoration: const InputDecoration(
                                     hintText: 'Enter Email',
                                     hintStyle: TextStyle(color: Colors.grey),
                                     border: InputBorder.none,
@@ -92,15 +136,15 @@ class RegistrationPage extends StatelessWidget {
                                   ),
                                 ),
                               ),
-
-                              Divider(
+                              const Divider(
                                 color: Color.fromARGB(255, 229, 225, 225),
                               ),
                               Padding(
-                                padding: EdgeInsets.all(10),
+                                padding: const EdgeInsets.all(10),
                                 child: TextField(
+                                  controller: passwordController,
                                   obscureText: true,
-                                  decoration: InputDecoration(
+                                  decoration: const InputDecoration(
                                     hintText: 'Enter Password',
                                     hintStyle: TextStyle(color: Colors.grey),
                                     border: InputBorder.none,
@@ -113,7 +157,7 @@ class RegistrationPage extends StatelessWidget {
                         ),
                         const SizedBox(height: 40),
 
-                        // Login button
+                        // SING UP button
                         SizedBox(
                           width: double.infinity,
                           height: 50,
@@ -124,9 +168,7 @@ class RegistrationPage extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(30),
                               ),
                             ),
-                            onPressed: () {
-                              // login action
-                            },
+                            onPressed: registerUser,
                             child: const Text(
                               "SING UP",
                               style: TextStyle(

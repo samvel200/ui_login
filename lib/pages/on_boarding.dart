@@ -36,6 +36,7 @@ class OnBoarding extends StatelessWidget {
             ),
 
             SizedBox(height: 40),
+            // ignore: avoid_unnecessary_containers
             Container(
               child: Column(
                 children: [

@@ -1,7 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
-class LoginPage extends StatelessWidget {
+class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
+
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+
+  Future<void> loginUser() async {
+    final url = Uri.parse("http://10.0.2.2:3000/login"); // esi piti poxvi
+    final response = await http.post(
+      url,
+      headers: {"Content-Type": "application/json"},
+      body: jsonEncode({
+        "email": emailController.text,
+        "password": passwordController.text,
+      }),
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      // ignore: avoid_print
+      print("✅ Вход успешен: ${data['user']}");
+      // ignore: use_build_context_synchronously
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Добро пожаловать, ${data['user']}")),
+      );
+    } else {
+      // ignore: avoid_print
+      print("❌ Ошибка: ${response.body}");
+      ScaffoldMessenger.of(
+        // ignore: use_build_context_synchronously
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Ошибка входа")));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,26 +107,28 @@ class LoginPage extends StatelessWidget {
                               ),
                             ],
                           ),
-                          child: const Column(
+                          child: Column(
                             children: <Widget>[
                               Padding(
-                                padding: EdgeInsets.all(10),
+                                padding: const EdgeInsets.all(10),
                                 child: TextField(
-                                  decoration: InputDecoration(
+                                  controller: emailController,
+                                  decoration: const InputDecoration(
                                     hintText: 'Email or Phone number',
                                     hintStyle: TextStyle(color: Colors.grey),
                                     border: InputBorder.none,
                                   ),
                                 ),
                               ),
-                              Divider(
+                              const Divider(
                                 color: Color.fromARGB(255, 229, 225, 225),
                               ),
                               Padding(
-                                padding: EdgeInsets.all(10),
+                                padding: const EdgeInsets.all(10),
                                 child: TextField(
+                                  controller: passwordController,
                                   obscureText: true,
-                                  decoration: InputDecoration(
+                                  decoration: const InputDecoration(
                                     hintText: 'Password',
                                     hintStyle: TextStyle(color: Colors.grey),
                                     border: InputBorder.none,
@@ -111,7 +152,7 @@ class LoginPage extends StatelessWidget {
 
                         const SizedBox(height: 20),
 
-                        //SING IN button
+                        // SING IN button
                         SizedBox(
                           width: double.infinity,
                           height: 50,
@@ -122,9 +163,7 @@ class LoginPage extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(30),
                               ),
                             ),
-                            onPressed: () {
-                              //SING IN action
-                            },
+                            onPressed: loginUser,
                             child: const Text(
                               "SING IN",
                               style: TextStyle(
